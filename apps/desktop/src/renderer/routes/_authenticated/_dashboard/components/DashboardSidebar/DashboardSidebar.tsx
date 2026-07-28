@@ -44,7 +44,6 @@ import { V2SetupScriptCard } from "./components/V2SetupScriptCard";
 import { useDashboardSidebarData } from "./hooks/useDashboardSidebarData";
 import { useDashboardSidebarShortcuts } from "./hooks/useDashboardSidebarShortcuts";
 import { DashboardSidebarHoverProvider } from "./providers/DashboardSidebarHoverProvider";
-import { DashboardSidebarPortsProvider } from "./providers/DashboardSidebarPortsProvider";
 import type { DashboardSidebarProject } from "./types";
 
 interface DashboardSidebarProps {
@@ -199,136 +198,132 @@ export function DashboardSidebar({
 	return (
 		<DashboardSidebarSectionRenameProvider>
 			<DashboardSidebarHoverProvider>
-				{/* In topbar mode the TopBarPortsDropdown owns port polling; keep
-				    the sidebar provider inert so nothing polls twice. */}
-				<DashboardSidebarPortsProvider
-					enabled={!isCollapsed && portsDisplayMode !== "topbar"}
-				>
-					<DashboardSidebarHoverCardOverlay>
-						<div className="flex h-full flex-col border-r border-border bg-muted/45 dark:bg-muted/35">
-							<DashboardSidebarHeader isCollapsed={isCollapsed} />
+				{/* Port data comes from the single DashboardSidebarPortsProvider in
+				    the dashboard layout, which wraps this sidebar. */}
+				<DashboardSidebarHoverCardOverlay>
+					<div className="flex h-full flex-col border-r border-border bg-muted/45 dark:bg-muted/35">
+						<DashboardSidebarHeader isCollapsed={isCollapsed} />
 
-							{!isCollapsed && <DashboardSidebarWorkspacesHeader />}
+						{!isCollapsed && <DashboardSidebarWorkspacesHeader />}
 
-							<OverflowFadeContainer
-								fadeEdges={["top", "bottom"]}
-								className="flex-1 overflow-y-auto hide-scrollbar"
-							>
-								{(isCollapsed || !workspacesListCollapsed) && (
-									<DashboardSidebarPinnedSection
-										pinnedWorkspaces={pinnedWorkspaces}
-										isCollapsed={isCollapsed}
-										onWorkspaceHover={refreshWorkspacePullRequest}
-									/>
-								)}
-								{(isCollapsed || !workspacesListCollapsed) && (
-									<DndContext
-										sensors={sensors}
-										collisionDetection={closestCenter}
-										measuring={{
-											droppable: { strategy: MeasuringStrategy.Always },
-										}}
-										onDragStart={({ active }) => {
-											const project = groups.find((p) => p.id === active.id);
-											setActiveProject(project ?? null);
-										}}
-										onDragEnd={handleDragEnd}
-										onDragCancel={() => setActiveProject(null)}
-									>
-										<SortableContext
-											items={projectOrder}
-											strategy={verticalListSortingStrategy}
-										>
-											{orderedGroups.map((project) => (
-												<SortableProjectWrapper
-													key={project.id}
-													project={project}
-													isCollapsed={isCollapsed}
-													isDraggingProject={activeProject != null}
-													workspaceShortcutLabels={workspaceShortcutLabels}
-													onWorkspaceHover={refreshWorkspacePullRequest}
-													onToggleCollapse={toggleProjectCollapsed}
-												/>
-											))}
-										</SortableContext>
-
-										{createPortal(
-											<DragOverlay dropAnimation={null}>
-												{activeProject && (
-													// Transparent on purpose: the sidebar surface comes from
-													// window vibrancy, so any opaque bg renders as a solid
-													// slab. Sortable siblings make room, so the row floats
-													// over empty sidebar, not over other rows.
-													<div>
-														<DashboardSidebarProjectSection
-															project={activeProject}
-															isSidebarCollapsed={isCollapsed}
-															isDraggingProject
-															workspaceShortcutLabels={workspaceShortcutLabels}
-															onWorkspaceHover={() => {}}
-															onToggleCollapse={() => {}}
-														/>
-													</div>
-												)}
-											</DragOverlay>,
-											document.body,
-										)}
-									</DndContext>
-								)}
-							</OverflowFadeContainer>
-							{!isCollapsed && portsDisplayMode === "panel" && (
-								<DashboardSidebarPortsList />
-							)}
-							{!isCollapsed && activeV2Project && activeHostUrl && (
-								<V2SetupScriptCard
-									hostUrl={activeHostUrl}
-									projectId={activeV2Project.id}
-									projectName={activeV2Project.name}
+						<OverflowFadeContainer
+							fadeEdges={["top", "bottom"]}
+							className="flex-1 overflow-y-auto hide-scrollbar"
+						>
+							{(isCollapsed || !workspacesListCollapsed) && (
+								<DashboardSidebarPinnedSection
+									pinnedWorkspaces={pinnedWorkspaces}
+									isCollapsed={isCollapsed}
+									onWorkspaceHover={refreshWorkspacePullRequest}
 								/>
 							)}
-							<HiringBanner surface="v2" isCollapsed={isCollapsed} />
-							<div
-								className={cn(
-									isCollapsed
-										? "flex flex-col items-center gap-2 py-2"
-										: "flex items-center gap-1 p-2",
-								)}
-							>
-								{isCollapsed ? (
-									<OrganizationDropdown variant="collapsed" />
-								) : (
-									<div className="min-w-0 flex-1">
-										<OrganizationDropdown variant="expanded" />
-									</div>
-								)}
+							{(isCollapsed || !workspacesListCollapsed) && (
+								<DndContext
+									sensors={sensors}
+									collisionDetection={closestCenter}
+									measuring={{
+										droppable: { strategy: MeasuringStrategy.Always },
+									}}
+									onDragStart={({ active }) => {
+										const project = groups.find((p) => p.id === active.id);
+										setActiveProject(project ?? null);
+									}}
+									onDragEnd={handleDragEnd}
+									onDragCancel={() => setActiveProject(null)}
+								>
+									<SortableContext
+										items={projectOrder}
+										strategy={verticalListSortingStrategy}
+									>
+										{orderedGroups.map((project) => (
+											<SortableProjectWrapper
+												key={project.id}
+												project={project}
+												isCollapsed={isCollapsed}
+												isDraggingProject={activeProject != null}
+												workspaceShortcutLabels={workspaceShortcutLabels}
+												onWorkspaceHover={refreshWorkspacePullRequest}
+												onToggleCollapse={toggleProjectCollapsed}
+											/>
+										))}
+									</SortableContext>
 
-								<UpdatesPill isCollapsed={isCollapsed} />
-								<Tooltip delayDuration={300}>
-									<TooltipTrigger asChild>
-										<button
-											type="button"
-											aria-label="Settings"
-											onClick={() => navigate({ to: "/settings/account" })}
-											className={cn(
-												"flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
-												isSettingsOpen
-													? "bg-fill-selected text-muted-foreground"
-													: "text-muted-foreground hover:bg-fill-hover",
+									{createPortal(
+										<DragOverlay dropAnimation={null}>
+											{activeProject && (
+												// Transparent on purpose: the sidebar surface comes from
+												// window vibrancy, so any opaque bg renders as a solid
+												// slab. Sortable siblings make room, so the row floats
+												// over empty sidebar, not over other rows.
+												<div>
+													<DashboardSidebarProjectSection
+														project={activeProject}
+														isSidebarCollapsed={isCollapsed}
+														isDraggingProject
+														workspaceShortcutLabels={workspaceShortcutLabels}
+														onWorkspaceHover={() => {}}
+														onToggleCollapse={() => {}}
+													/>
+												</div>
 											)}
-										>
-											<HiOutlineCog6Tooth className="size-3.5" />
-										</button>
-									</TooltipTrigger>
-									<TooltipContent side={isCollapsed ? "right" : "top"}>
-										{settingsHotkey !== "Unassigned"
-											? `Settings (${settingsHotkey})`
-											: "Settings"}
-									</TooltipContent>
-								</Tooltip>
-							</div>
+										</DragOverlay>,
+										document.body,
+									)}
+								</DndContext>
+							)}
+						</OverflowFadeContainer>
+						{!isCollapsed && portsDisplayMode === "panel" && (
+							<DashboardSidebarPortsList />
+						)}
+						{!isCollapsed && activeV2Project && activeHostUrl && (
+							<V2SetupScriptCard
+								hostUrl={activeHostUrl}
+								projectId={activeV2Project.id}
+								projectName={activeV2Project.name}
+							/>
+						)}
+						<HiringBanner surface="v2" isCollapsed={isCollapsed} />
+						<div
+							className={cn(
+								isCollapsed
+									? "flex flex-col items-center gap-2 py-2"
+									: "flex items-center gap-1 p-2",
+							)}
+						>
+							{isCollapsed ? (
+								<OrganizationDropdown variant="collapsed" />
+							) : (
+								<div className="min-w-0 flex-1">
+									<OrganizationDropdown variant="expanded" />
+								</div>
+							)}
+
+							<UpdatesPill isCollapsed={isCollapsed} />
+							<Tooltip delayDuration={300}>
+								<TooltipTrigger asChild>
+									<button
+										type="button"
+										aria-label="Settings"
+										onClick={() => navigate({ to: "/settings/account" })}
+										className={cn(
+											"flex size-8 shrink-0 items-center justify-center rounded-md transition-colors",
+											isSettingsOpen
+												? "bg-fill-selected text-muted-foreground"
+												: "text-muted-foreground hover:bg-fill-hover",
+										)}
+									>
+										<HiOutlineCog6Tooth className="size-3.5" />
+									</button>
+								</TooltipTrigger>
+								<TooltipContent side={isCollapsed ? "right" : "top"}>
+									{settingsHotkey !== "Unassigned"
+										? `Settings (${settingsHotkey})`
+										: "Settings"}
+								</TooltipContent>
+							</Tooltip>
 						</div>
-					</DashboardSidebarHoverCardOverlay>
-				</DashboardSidebarPortsProvider>
+					</div>
+				</DashboardSidebarHoverCardOverlay>
 			</DashboardSidebarHoverProvider>
 		</DashboardSidebarSectionRenameProvider>
 	);

@@ -215,13 +215,19 @@ function DashboardLayout() {
 		(onNewWorkspaceRoute && sidebarOutsideColumn);
 
 	return (
-		// In topbar ports mode the pill renders inside subtrees that remount on
-		// workspace navigation (TopBar / the workspace tab bar), so its port data
-		// must live up here where it survives navigation — otherwise the pill
-		// blinks out for the first empty-data frames after every remount. The
-		// sidebar mounts its own provider instance for the other two modes.
+		// The single ports-data provider for every layout mode. It lives up here
+		// (not in the sidebar) because in topbar mode the pill renders inside
+		// subtrees that remount on workspace navigation (TopBar / the workspace
+		// tab bar) — the data must survive those remounts or the pill blinks out
+		// for the first empty-data frames. Inline/panel consumers in the sidebar
+		// read the same context; polling stays off when nothing renders ports
+		// (v1, or a collapsed/closed sidebar outside topbar mode).
 		<DashboardSidebarPortsProvider
-			enabled={isV2CloudEnabled && portsDisplayMode === "topbar"}
+			enabled={
+				isV2CloudEnabled &&
+				(portsDisplayMode === "topbar" ||
+					(isWorkspaceSidebarOpen && !isWorkspaceSidebarCollapsed()))
+			}
 		>
 			<div className="flex h-full w-full overflow-hidden">
 				<CommandPaletteHost />
