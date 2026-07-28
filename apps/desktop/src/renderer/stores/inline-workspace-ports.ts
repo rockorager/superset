@@ -31,10 +31,10 @@ import { devtools, persist } from "zustand/middleware";
  *        `DashboardSidebarWorkspaceChips`).
  *      - topbar: `TopBarPortsDropdown` (under `TopBar/components`).
  *
- * The inline and panel layouts read port data from
- * `DashboardSidebarPortsProvider`; the topbar layout reads
- * `useDashboardSidebarPortsData` directly (the sidebar provider is disabled
- * in that mode so polling isn't duplicated).
+ * All layouts read port data from a `DashboardSidebarPortsProvider`: the
+ * sidebar mounts one for inline/panel, and the dashboard layout mounts one
+ * for topbar (each enabled only for its own mode, so polling is never
+ * duplicated).
  */
 export type PortsDisplayMode = "inline" | "panel" | "topbar";
 

@@ -3,7 +3,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@superset/ui/tooltip";
 import { useState } from "react";
 import { LuRadioTower } from "react-icons/lu";
 import { useIsV2CloudEnabled } from "renderer/hooks/useIsV2CloudEnabled";
-import { useDashboardSidebarPortsData } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/components/DashboardSidebarPortsList/hooks/useDashboardSidebarPortsData";
+import { useDashboardSidebarAllPorts } from "renderer/routes/_authenticated/_dashboard/components/DashboardSidebar/providers/DashboardSidebarPortsProvider";
 import { STROKE_WIDTH } from "renderer/screens/main/components/WorkspaceSidebar/constants";
 import { usePortsDisplayMode } from "renderer/stores/inline-workspace-ports";
 import { TopBarPortsFooter } from "./components/TopBarPortsFooter";
@@ -15,14 +15,15 @@ import { TopBarPortsGroup } from "./components/TopBarPortsGroup";
  * across all visible workspaces and hosts.
  *
  * Also mounted in the v2 workspace tab bar's trailing slot, which replaces
- * the top bar on that route.
+ * the top bar on that route. Port data comes from the
+ * DashboardSidebarPortsProvider instance in the dashboard layout — this
+ * component remounts on workspace navigation, so it must not own the data
+ * (the first empty-data frames would blink the pill out on every remount).
  */
 export function TopBarPortsDropdown() {
 	const isV2CloudEnabled = useIsV2CloudEnabled();
 	const portsDisplayMode = usePortsDisplayMode();
 
-	// Only the inner component polls hosts for ports; when another layout owns
-	// ports (or v1 is active) this surface stays fully inert.
 	if (!isV2CloudEnabled || portsDisplayMode !== "topbar") {
 		return null;
 	}
@@ -31,8 +32,7 @@ export function TopBarPortsDropdown() {
 
 function TopBarPortsDropdownInner() {
 	const [open, setOpen] = useState(false);
-	const { workspacePortGroups, totalPortCount } =
-		useDashboardSidebarPortsData();
+	const { workspacePortGroups, totalPortCount } = useDashboardSidebarAllPorts();
 
 	if (totalPortCount === 0) {
 		return null;
