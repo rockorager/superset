@@ -20,17 +20,23 @@ import { TopBarPortsGroup } from "./components/TopBarPortsGroup";
  * component remounts on workspace navigation, so it must not own the data
  * (the first empty-data frames would blink the pill out on every remount).
  */
-export function TopBarPortsDropdown() {
+interface TopBarPortsDropdownProps {
+	align?: "start" | "end";
+}
+
+export function TopBarPortsDropdown({
+	align = "end",
+}: TopBarPortsDropdownProps) {
 	const isV2CloudEnabled = useIsV2CloudEnabled();
 	const portsDisplayMode = usePortsDisplayMode();
 
 	if (!isV2CloudEnabled || portsDisplayMode !== "topbar") {
 		return null;
 	}
-	return <TopBarPortsDropdownInner />;
+	return <TopBarPortsDropdownInner align={align} />;
 }
 
-function TopBarPortsDropdownInner() {
+function TopBarPortsDropdownInner({ align }: { align: "start" | "end" }) {
 	const [open, setOpen] = useState(false);
 	const { workspacePortGroups, totalPortCount } = useDashboardSidebarAllPorts();
 
@@ -64,7 +70,7 @@ function TopBarPortsDropdownInner() {
 					</p>
 				</TooltipContent>
 			</Tooltip>
-			<PopoverContent align="end" sideOffset={6} className="w-72 p-0">
+			<PopoverContent align={align} sideOffset={6} className="w-72 p-0">
 				<div className="max-h-80 overflow-y-auto p-1">
 					{workspacePortGroups.map((group) => (
 						<TopBarPortsGroup
