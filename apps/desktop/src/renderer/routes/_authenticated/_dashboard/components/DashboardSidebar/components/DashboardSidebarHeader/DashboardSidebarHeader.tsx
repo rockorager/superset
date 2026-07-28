@@ -330,13 +330,13 @@ export function DashboardSidebarHeader({
 					className="drag h-full shrink-0"
 					style={{ width: isMac ? `${80 / zoomFactor}px` : "8px" }}
 				/>
-				<ZoomStable enabled={isMac} className="flex items-center gap-1.5">
+				<ZoomStable enabled={isMac} className="flex items-center gap-1">
 					<SidebarToggle />
 					<NavigationControls />
-					<ResourceConsumption surface="v2" />
 					{/* Lives here (persistent chrome) rather than the workspace tab
 					    bar, which remounts on every navigation. */}
 					<TopBarPortsDropdown align="start" />
+					<ResourceConsumption surface="v2" />
 				</ZoomStable>
 				<div className="drag h-full min-w-0 flex-1" />
 			</div>
