@@ -1,12 +1,5 @@
 import { Button } from "@superset/ui/button";
 import { Label } from "@superset/ui/label";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@superset/ui/select";
 import { Switch } from "@superset/ui/switch";
 import {
 	useIsV2CloudEnabled,
@@ -14,7 +7,6 @@ import {
 } from "renderer/hooks/useIsV2CloudEnabled";
 import { track } from "renderer/lib/analytics";
 import {
-	type PortsDisplayMode,
 	useInlineWorkspacePortsStore,
 	usePortsDisplayMode,
 } from "renderer/stores/inline-workspace-ports";
@@ -137,29 +129,20 @@ export function ExperimentalSettings({
 								htmlFor="inline-workspace-ports"
 								className="text-sm font-medium"
 							>
-								Workspace ports display
+								Ports in top bar dropdown
 							</Label>
 							<p className="text-xs text-muted-foreground">
-								Where detected ports appear: under each workspace in the
-								sidebar, in a single panel at the bottom of the sidebar, or as a
-								dropdown in the top bar.
+								Show detected ports as a dropdown in the top bar instead of a
+								chip under each workspace in the sidebar.
 							</p>
 						</div>
-						<Select
-							value={portsDisplayMode}
-							onValueChange={(value) =>
-								setPortsDisplayMode(value as PortsDisplayMode)
+						<Switch
+							id="inline-workspace-ports"
+							checked={portsDisplayMode === "topbar"}
+							onCheckedChange={(checked) =>
+								setPortsDisplayMode(checked ? "topbar" : "inline")
 							}
-						>
-							<SelectTrigger id="inline-workspace-ports" className="w-[180px]">
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="inline">Under each workspace</SelectItem>
-								<SelectItem value="panel">Sidebar bottom panel</SelectItem>
-								<SelectItem value="topbar">Top bar dropdown</SelectItem>
-							</SelectContent>
-						</Select>
+						/>
 					</div>
 				)}
 				{showWorkspaceAgents && (

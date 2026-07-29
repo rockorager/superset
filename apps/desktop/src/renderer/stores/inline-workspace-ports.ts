@@ -9,32 +9,31 @@ import { devtools, persist } from "zustand/middleware";
  * {@link useInlineWorkspacePortsEnabled}).
  *
  * - "inline": ports render as a chip under each workspace item.
- * - "panel": ports render in the consolidated panel at the bottom of the
- *   sidebar.
  * - "topbar": ports render as a dropdown from the top bar (and the workspace
  *   tab bar, which replaces the top bar on the v2 workspace route); the
  *   sidebar shows no ports at all.
  *
- * To conclude the experiment, pick the winning layout and remove the others:
+ * A third mode, "panel" (a consolidated list at the bottom of the sidebar),
+ * was tried and removed — `migrate` below folds any persisted "panel" value
+ * into "topbar", its closest surviving equivalent.
+ *
+ * To conclude the experiment, pick the winning layout and remove the other:
  *   1. This store + `usePortsDisplayMode` + `useInlineWorkspacePortsEnabled`.
  *   2. The mode select in `ExperimentalSettings` and its `settings-search`
  *      entry (`EXPERIMENTAL_INLINE_WORKSPACE_PORTS`).
- *   3. The mode branches in `DashboardSidebar` (bottom
- *      `DashboardSidebarPortsList` + ports-provider gating),
- *      `DashboardSidebarWorkspaceChips` (the inline ports chip), `TopBar`,
- *      and the v2 workspace page's tab-bar trailing slot
- *      (`TopBarPortsDropdown`).
- *   4. The components belonging to the losing layouts:
- *      - bottom: `DashboardSidebarPortsList` (keep its `hooks/` +
- *        `DashboardSidebarPortBadge`).
+ *   3. The mode branches in `DashboardSidebarWorkspaceChips` (the inline
+ *      ports chip), `TopBar`, and the v2 workspace page's tab-bar trailing
+ *      slot (`TopBarPortsDropdown`), plus the ports-provider gating in the
+ *      dashboard layout.
+ *   4. The components belonging to the losing layout:
  *      - inline: `DashboardSidebarPortsChip` (under
  *        `DashboardSidebarWorkspaceChips`).
  *      - topbar: `TopBarPortsDropdown` (under `TopBar/components`).
  *
- * All layouts read port data from the single `DashboardSidebarPortsProvider`
- * mounted in the dashboard layout (enabled whenever any mode renders ports).
+ * Both layouts read port data from the single `DashboardSidebarPortsProvider`
+ * mounted in the dashboard layout.
  */
-export type PortsDisplayMode = "inline" | "panel" | "topbar";
+export type PortsDisplayMode = "inline" | "topbar";
 
 interface InlineWorkspacePortsState {
 	mode: PortsDisplayMode;
@@ -50,12 +49,21 @@ export const useInlineWorkspacePortsStore = create<InlineWorkspacePortsState>()(
 			}),
 			{
 				name: "inline-workspace-ports",
-				version: 1,
-				// v0 persisted `{ enabled: boolean }` for the inline-vs-panel A/B.
+				version: 2,
+				// v0 persisted `{ enabled: boolean }` for the original inline-vs-panel
+				// A/B; v1 added a `{ mode }` string including the now-removed "panel".
 				migrate: (persisted, version) => {
 					if (version === 0 && persisted && typeof persisted === "object") {
 						const { enabled } = persisted as { enabled?: boolean };
-						return { mode: enabled === false ? "panel" : "inline" };
+						return { mode: enabled === false ? "topbar" : "inline" };
+					}
+					if (version === 1 && persisted && typeof persisted === "object") {
+						const { mode } = persisted as { mode?: string };
+						if (mode === "inline" || mode === "topbar") {
+							return { mode };
+						}
+						// "panel" or anything unrecognized.
+						return { mode: "topbar" };
 					}
 					return persisted as InlineWorkspacePortsState;
 				},

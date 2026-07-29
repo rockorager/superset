@@ -991,16 +991,15 @@ export const SETTINGS_ITEMS: SettingsItem[] = [
 	{
 		id: SETTING_ITEM_ID.EXPERIMENTAL_INLINE_WORKSPACE_PORTS,
 		section: "experimental",
-		title: "Workspace ports display",
+		title: "Ports in top bar dropdown",
 		description:
-			"Where detected ports appear: under each workspace, in a sidebar bottom panel, or as a top bar dropdown",
+			"Show detected ports as a dropdown in the top bar instead of a chip under each workspace",
 		keywords: [
 			"experimental",
 			"ports",
 			"port",
 			"inline",
 			"sidebar",
-			"panel",
 			"topbar",
 			"top bar",
 			"dropdown",
